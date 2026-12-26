@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bait: #ffd21f;
+  --color-ink: #08282b;
+  --color-lagoon: #0a5a60;
+  --color-deep: #06383d;
+  --color-abyss: #04282c;
+  --color-foam: #b9dcd9;
+  --color-coral: #ff6b4a;
+  --color-coral-shade: #e4502f;
+  --color-coral-fin: #c93a20;
+  --color-maw: #3c0f10;
+  --color-shoal: #9fdcd6;
+  --color-weed: #2f8f86;
+
+  --spacing-gutter: max(5vw, 18px);
+  --container-page: 1180px;
+
+  --text-hero: clamp(37px, 5.4vw, 68px);
+  --text-hero--line-height: 1.02;
+  --text-result: clamp(33px, 4vw, 50px);
+  --text-result--line-height: 1.05;
+  --text-heading: clamp(32px, 4vw, 50px);
+  --text-heading--line-height: 1.05;
+
+  --animate-drift: drift 3.4s ease-in-out infinite alternate;
+  --animate-arrive: arrive 0.5s ease-out;
+
+  @keyframes drift {
+    from {
+      transform: translateY(-7px);
+    }
+    to {
+      transform: translateY(7px);
+    }
+  }
+  @keyframes arrive {
+    from {
+      transform: translateX(90px);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+
+/* next/font puts these variables on <html>; see app/layout.tsx. */
+@theme inline {
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;
+  --font-display: var(--font-bagel), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-abyss);
+  }
+  a {
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
+  }
+  a:hover {
+    text-decoration-thickness: 3px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:hover {
+    filter: brightness(1.12);
+  }
+  :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 7px var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}

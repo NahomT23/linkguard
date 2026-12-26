@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkGuard home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bagel+Fat+One&display=swap">
+<style>
+body{margin:0;background:#04282c}
+.lg a{color:inherit;text-underline-offset:4px}
+.lg a:hover{text-decoration-thickness:3px}
+.lg button{font:inherit;color:inherit;cursor:pointer}
+.lg button:hover{filter:brightness(1.12)}
+.lg :focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 7px #08282b}
+@keyframes lgdrift{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+@keyframes lgarrive{from{transform:translateX(90px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.lg *{animation:none!important}}
+</style>
+</helmet>
+<div class="lg" style="font-family: 'Atkinson Hyperlegible Next', system-ui, sans-serif; font-size: 17px; line-height: 1.5; color: #08282b; background: #06383d; overflow-x: clip">
+
+<div style="background: #ffd21f; padding: 0 max(5vw, 18px)">
+<header style="max-width: 1180px; margin: 0 auto; padding: 16px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px">
+<a href="#top" style="font-family: 'Bagel Fat One', system-ui, sans-serif; font-size: 25px; text-decoration: none; min-height: 44px; display: flex; align-items: center">LinkGuard</a>
+<nav aria-label="Main" style="display: flex; gap: 22px; font-weight: 600">
+<a href="#clicked" style="min-height: 44px; display: flex; align-items: center">Clicked one?</a>
+<a href="#limits" style="min-height: 44px; display: flex; align-items: center">Limits</a>
+</nav>
+</header>
+<main id="top" style="max-width: 1180px; margin: 0 auto; padding: clamp(14px, 2.4vw, 34px) 0 clamp(20px, 3vw, 40px)">
+<h1 style="font-family: 'Bagel Fat One', system-ui, sans-serif; font-weight: 400; font-size: clamp(37px, 5.4vw, 68px); line-height: 1.02; margin: 0 0 clamp(18px, 2.2vw, 28px); max-width: 15em; text-wrap: balance">See what’s behind the bait</h1>
+<form onSubmit="{{ submit }}" style="display: flex; flex-wrap: wrap; gap: 10px; max-width: 860px">
+<label for="link" style="flex: 1 0 100%; font-weight: 600">Paste a link you’re not sure about</label>
+<input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" value="{{ q }}" onChange="{{ type }}" style="flex: 999 1 260px; min-width: 0; box-sizing: border-box; height: 62px; padding: 0 20px; border: 3px solid #08282b; border-radius: 31px; background: #fff; color: #08282b; font: 400 17px 'Atkinson Hyperlegible Mono', ui-monospace, monospace">
+<button type="submit" style="flex: 1 0 150px; height: 62px; padding: 0 30px; border: 0; border-radius: 31px; background: #08282b; color: #fff; font-weight: 700; font-size: 18px">Check link</button>
+</form>
+<p style="margin: 12px 0 0">Checked on this device. We never open the link or see it.</p>
+<p style="margin: 16px 0 6px; font-weight: 600">Or try one of these</p>
+<div style="display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(-1 * max(5vw, 18px)); padding: 4px max(5vw, 18px) 8px; scrollbar-width: none">
+<sc-for list="{{ examples }}" as="ex" hint-placeholder-count="4">
+<button type="button" onClick="{{ ex.pick }}" aria-pressed="{{ ex.on }}" style="flex: none; min-height: 44px; padding: 0 17px; border: 2px solid #08282b; border-radius: 22px; background: {{ ex.bg }}; color: {{ ex.fg }}; font-weight: 600">{{ ex.label }}</button>
+</sc-for>
+</div>
+</main>
+</div>
+
+<svg aria-hidden="true" viewBox="0 0 1440 60" preserveAspectRatio="none" style="display: block; width: 100%; height: clamp(26px, 4vw, 56px); background: #0a5a60; margin-top: -1px"><path d="M0 0H1440V22C1380 52 1300 52 1240 26C1180 0 1100 0 1040 26C980 52 900 52 840 26C780 0 700 0 640 26C580 52 500 52 440 26C380 0 300 0 240 26C180 52 80 52 0 20Z" fill="#ffd21f"></path></svg>
+
+<section aria-live="polite" aria-label="Result" style="background: linear-gradient(#0a5a60, #06383d); color: #fff; padding: 0 max(5vw, 18px) clamp(36px, 5vw, 72px)">
+<div style="max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap-reverse; align-items: center; gap: 8px clamp(24px, 4vw, 56px)">
+
+<div style="flex: 1 1 380px; min-width: 0">
+<h2 style="font-family: 'Bagel Fat One', system-ui, sans-serif; font-weight: 400; font-size: clamp(33px, 4vw, 50px); line-height: 1.05; margin: 0 0 12px; color: {{ r.tone }}; text-wrap: balance">{{ r.title }}</h2>
+<p style="margin: 0 0 20px; font-size: 19px; max-width: 34em">{{ r.say }}</p>
+<p aria-label="The link, taken apart" style="margin: 0 0 20px; font: 400 clamp(17px, 1.7vw, 21px)/1.9 'Atkinson Hyperlegible Mono', ui-monospace, monospace; overflow-wrap: anywhere">
+<sc-for list="{{ r.parts }}" as="p" hint-placeholder-count="4"><span style="{{ p.css }}">{{ p.t }}</span></sc-for>
+</p>
+<sc-if value="{{ r.hasWhy }}" hint-placeholder-val="{{ true }}">
+<h3 style="font-size: 17px; margin: 0 0 6px">Why</h3>
+<ul style="list-style: none; margin: 0 0 24px; padding: 0">
+<sc-for list="{{ r.why }}" as="w" hint-placeholder-count="2">
+<li style="padding: 11px 0; border-top: 1px solid rgba(255,255,255,.28)">{{ w }}</li>
+</sc-for>
+</ul>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" onClick="{{ clear }}" style="min-height: 50px; padding: 0 24px; border: 0; border-radius: 25px; background: #ffd21f; color: #08282b; font-weight: 700">Check another</button>
+<sc-if value="{{ r.canCopy }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ copy }}" style="min-height: 50px; padding: 0 22px; border: 2px solid #fff; border-radius: 25px; background: transparent; color: #fff; font-weight: 600">{{ copyLabel }}</button>
+</sc-if>
+</div>
+</div>
+
+<div style="flex: 1 1 440px; min-width: 0; container-type: inline-size">
+<div style="position: relative; width: 100%; aspect-ratio: 640 / 470">
+
+<sc-if value="{{ r.fish }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; animation: lgarrive .5s ease-out">
+<div style="position: absolute; inset: 0; animation: lgdrift 3.4s ease-in-out infinite alternate">
+<svg role="img" aria-label="An anglerfish. Its glowing lure is the bait, and its body is the real address." viewBox="0 0 640 470" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+<circle cx="112" cy="104" r="104" fill="#ffd21f" opacity=".13"></circle>
+<circle cx="112" cy="104" r="66" fill="#ffd21f" opacity=".2"></circle>
+<path d="M556 262C604 214 640 196 676 188C654 236 654 300 684 356C632 350 594 324 554 298Z" fill="#c93a20"></path>
+<path d="M356 118C396 62 462 50 516 74C500 98 498 124 508 154Z" fill="#c93a20"></path>
+<path d="M176 236C196 150 284 98 384 102C498 106 582 184 584 276C586 372 496 438 378 438C300 438 236 414 200 372C240 372 282 356 304 330C262 306 214 276 176 236Z" fill="#ff6b4a"></path>
+<path d="M200 372C240 372 282 356 304 330C330 346 372 352 404 346C470 336 548 312 584 270C590 370 496 438 378 438C300 438 236 414 200 372Z" fill="#e4502f"></path>
+<path d="M176 236C214 276 262 306 304 330C282 356 240 372 200 372C166 342 158 284 176 236Z" fill="#3c0f10"></path>
+<path d="M181 243L190 292L207 268ZM214 273L221 318L240 292ZM248 297L254 334L272 312ZM196 368L202 326L219 364ZM226 368L236 332L250 360ZM256 358L268 328L279 346Z" fill="#fff"></path>
+<path d="M452 388C478 408 486 436 474 462C440 456 416 434 408 406Z" fill="#c93a20"></path>
+<path d="M286 120C262 40 186 14 118 74" fill="none" stroke="#c93a20" stroke-width="11" stroke-linecap="round"></path>
+<circle cx="112" cy="104" r="33" fill="#ffd21f"></circle>
+<circle cx="102" cy="94" r="10" fill="#fff"></circle>
+<circle cx="278" cy="192" r="35" fill="#fff"></circle>
+<circle cx="267" cy="196" r="16" fill="#08282b"></circle>
+<path d="M238 164C262 146 296 148 318 172" fill="none" stroke="#3c0f10" stroke-width="10" stroke-linecap="round"></path>
+</svg>
+<div style="position: absolute; left: 0; top: 33%; max-width: 46%; background: #ffd21f; color: #08282b; border-radius: 12px; padding: 5px 12px 7px; line-height: 1.2">
+<div style="font-size: 14px">The bait</div>
+<div style="font: 700 clamp(14px, 3.3cqw, 20px) 'Atkinson Hyperlegible Mono', monospace; overflow-wrap: anywhere">{{ r.bait }}</div>
+</div>
+<div style="position: absolute; left: 46%; right: 2%; top: 50%; background: #fff; color: #08282b; border-radius: 12px; padding: 7px 11px 9px; line-height: 1.2">
+<div style="font-size: 14px">Where it really goes</div>
+<div style="font: 700 clamp(14px, 3.6cqw, 22px) 'Atkinson Hyperlegible Mono', monospace; overflow-wrap: anywhere">{{ r.real }}</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ r.eyes }}" hint-placeholder-val="{{ false }}">
+<svg role="img" aria-label="Two eyes watching from dark water. Something is hidden." viewBox="0 0 640 470" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path d="M96 262C130 140 250 82 382 98C512 114 588 200 580 290C572 384 470 430 340 424C206 418 90 366 96 262Z" fill="#04282c"></path>
+<path d="M566 262C600 226 618 214 636 208V344C608 336 584 322 560 304Z" fill="#04282c"></path>
+<circle cx="230" cy="210" r="37" fill="#fff"></circle><circle cx="356" cy="202" r="37" fill="#fff"></circle>
+<circle cx="219" cy="216" r="16" fill="#08282b"></circle><circle cx="345" cy="208" r="16" fill="#08282b"></circle>
+<path d="M190 176C210 160 238 158 260 170M320 164C344 150 374 152 394 170" fill="none" stroke="#ffd21f" stroke-width="9" stroke-linecap="round"></path>
+</svg>
+<div style="position: absolute; left: 25%; right: 18%; top: 62%; background: #fff; color: #08282b; border-radius: 12px; padding: 7px 14px 9px; line-height: 1.2">
+<div style="font-size: 14px">{{ r.eyesNote }}</div>
+<div style="font: 700 clamp(14px, 3.6cqw, 22px) 'Atkinson Hyperlegible Mono', monospace; overflow-wrap: anywhere">{{ r.real }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ r.calm }}" hint-placeholder-val="{{ false }}">
+<svg role="img" aria-label="Calm water with three small fish and no bait." viewBox="0 0 640 470" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<g fill="#9fdcd6"><path d="M150 150C186 112 246 112 286 150L324 122V178L286 150C246 188 186 188 150 150Z"></path><path d="M392 92C418 66 460 66 488 92L516 72V112L488 92C460 118 418 118 392 92Z"></path><path d="M420 380C450 350 498 350 530 380L562 358V402L530 380C498 410 450 410 420 380Z"></path></g>
+<g fill="#08282b"><circle cx="182" cy="144" r="6"></circle><circle cx="414" cy="88" r="4.5"></circle><circle cx="446" cy="375" r="5"></circle></g>
+<g fill="none" stroke="#9fdcd6" stroke-width="4"><circle cx="112" cy="116" r="10"></circle><circle cx="92" cy="78" r="6"></circle><circle cx="370" cy="54" r="7"></circle></g>
+<path d="M62 470C72 420 40 392 62 344M104 470C96 430 124 408 108 372M590 470C578 436 604 410 588 366" fill="none" stroke="#2f8f86" stroke-width="13" stroke-linecap="round"></path>
+</svg>
+<div style="position: absolute; left: 18%; right: 18%; top: 50%; background: #fff; color: #08282b; border-radius: 12px; padding: 7px 14px 9px; line-height: 1.2">
+<div style="font-size: 14px">Where it goes</div>
+<div style="font: 700 clamp(14px, 3.8cqw, 23px) 'Atkinson Hyperlegible Mono', monospace; overflow-wrap: anywhere">{{ r.real }}</div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</div>
+</section>
+
+<section id="clicked" style="background: #ff6b4a; padding: clamp(36px, 5vw, 72px) max(5vw, 18px)">
+<div style="max-width: 1180px; margin: 0 auto">
+<h2 style="font-family: 'Bagel Fat One', system-ui, sans-serif; font-weight: 400; font-size: clamp(32px, 4vw, 50px); line-height: 1.05; margin: 0 0 clamp(18px, 2.4vw, 32px)">Already clicked it? What happened next?</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 24px clamp(24px, 3vw, 44px)">
+<div style="border-top: 3px solid #08282b; padding-top: 12px"><h3 style="margin: 0 0 6px; font-size: 21px; line-height: 1.25">I only opened it</h3><p style="margin: 0">Close the page. Don’t open anything it downloaded.</p></div>
+<div style="border-top: 3px solid #08282b; padding-top: 12px"><h3 style="margin: 0 0 6px; font-size: 21px; line-height: 1.25">I typed a password</h3><p style="margin: 0">Change it on the real site, and anywhere else you use it. Then turn on two-step sign-in.</p></div>
+<div style="border-top: 3px solid #08282b; padding-top: 12px"><h3 style="margin: 0 0 6px; font-size: 21px; line-height: 1.25">I gave my card details</h3><p style="margin: 0">Call your bank now, using the number on the back of your card.</p></div>
+<div style="border-top: 3px solid #08282b; padding-top: 12px"><h3 style="margin: 0 0 6px; font-size: 21px; line-height: 1.25">I installed something</h3><p style="margin: 0">Go offline and run a security scan. Change your passwords from another device.</p></div>
+</div>
+</div>
+</section>
+
+<section id="limits" style="background: #04282c; color: #fff; padding: clamp(36px, 5vw, 72px) max(5vw, 18px)">
+<div style="max-width: 1180px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 28px clamp(28px, 5vw, 72px)">
+<div style="flex: 1 1 320px; min-width: 0">
+<h2 style="font-family: 'Bagel Fat One', system-ui, sans-serif; font-weight: 400; font-size: clamp(32px, 4vw, 50px); line-height: 1.05; margin: 0 0 14px">Some still get away</h2>
+<p style="margin: 0; max-width: 32em">We only read the address, so we can’t spot a real website that was hacked, or a brand-new name that copies nobody. That’s why we never call a link safe.</p>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<sc-for list="{{ bars }}" as="b" hint-placeholder-count="3">
+<div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px"><span>{{ b.name }}</span><span style="font-family: 'Bagel Fat One', system-ui, sans-serif; font-size: 30px; line-height: 1.1">{{ b.val }}</span></div>
+<div style="height: 14px; border-radius: 7px; background: #0a5a60; margin-top: 6px; overflow: hidden"><div style="height: 100%; border-radius: 7px; width: {{ b.w }}; background: {{ b.c }}"></div></div>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 15px; color: #b9dcd9">Tested with phishlint on 22 December 2026: 387, 150 and 15,034 links.</p>
+</div>
+</div>
+</section>
+
+<footer style="background: #04282c; color: #fff; padding: 0 max(5vw, 18px) 28px">
+<div style="max-width: 1180px; margin: 0 auto; border-top: 1px solid rgba(255,255,255,.3); padding-top: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 28px">
+<span>Made by Nahom Tsegaye</span>
+<a href="https://github.com/NahomT23/phishlint">See how phishlint works on GitHub</a>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["paypal","microsoft","short","wiki"],"default":"paypal"},"$preview":{"width":1280,"height":1830}}'>
+const BAIT = 'color:#ffd21f;text-decoration:line-through;text-decoration-thickness:2px';
+const REAL = 'background:#fff;color:#08282b;font-weight:700;border-radius:6px;padding:0 7px;display:inline-block;max-width:100%;box-sizing:border-box;line-height:1.6';
+const HOT = REAL + ';background:#ffd21f;border-radius:6px 0 0 6px;padding-right:2px';
+const AFTER = REAL + ';border-radius:0 6px 6px 0;padding-left:2px';
+const REST = 'color:#b9dcd9';
+const SAMPLES = {
+  paypal: { label: 'Fake PayPal', url: 'https://paypal.com.secure-login.xyz/verify', kind: 'fish', tone: '#ffd21f',
+    title: 'Don’t open this', say: 'It wants you to see PayPal. You’d land on secure-login.xyz.',
+    bait: 'paypal.com', real: 'secure-login.xyz',
+    parts: [['https://', REST], ['paypal.com', BAIT], ['.', REST], ['secure-login.xyz', REAL], ['/verify', REST]],
+    why: ['It starts with paypal.com, but the real domain is secure-login.xyz, which PayPal doesn’t own.', 'It ends in .xyz, which is often used for scams.'] },
+  microsoft: { label: 'Lookalike letters', url: 'https://rnicrosoft.com/login', kind: 'fish', tone: '#ffd21f',
+    title: 'Don’t open this', say: 'That isn’t an m. It’s an r and an n, side by side.',
+    bait: 'microsoft.com', real: 'rnicrosoft.com',
+    parts: [['https://', REST], ['rn', HOT], ['icrosoft.com', AFTER], ['/login', REST]],
+    why: ['rnicrosoft.com swaps characters to look like Microsoft.'] },
+  short: { label: 'Short link', url: 'https://bit.ly/3xYz9Qk', kind: 'eyes', tone: '#fff',
+    title: 'Be careful with this one', say: 'The real destination is hidden. Ask the sender for the full link.',
+    bait: '', real: 'bit.ly', eyesNote: 'Hidden behind',
+    parts: [['https://', REST], ['bit.ly', REAL], ['/3xYz9Qk', REST]],
+    why: ['bit.ly is a link shortener, so you can’t see where it ends up.'] },
+  wiki: { label: 'Ordinary link', url: 'https://en.wikipedia.org/wiki/Anglerfish', kind: 'calm', tone: '#fff',
+    title: 'No bait spotted', say: 'We found no warning signs. That isn’t a promise it’s safe, so check that you know the sender.',
+    bait: '', real: 'wikipedia.org',
+    parts: [['https://en.', REST], ['wikipedia.org', REAL], ['/wiki/Anglerfish', REST]], why: [] }
+};
+class Component extends DCLogic {
+  state = { id: null, q: null, other: null, copied: '' };
+  pick(id) { this.setState({ id, q: SAMPLES[id].url, other: null, copied: '' }); }
+  check(text) {
+    const t = text.trim();
+    const hit = Object.keys(SAMPLES).find((k) => SAMPLES[k].url.replace('https://', '') === t.replace(/^https?:\/\//, ''));
+    if (hit) return this.pick(hit);
+    let host = '';
+    try { const u = new URL(/^[a-z]+:\/\//i.test(t) ? t : 'https://' + t); if (/^https?:$/.test(u.protocol) && u.hostname.includes('.')) host = u.hostname; } catch (e) {}
+    this.setState({ copied: '', other: host
+      ? { url: t, kind: 'eyes', tone: '#fff', title: 'Not checked yet', say: 'This design preview only knows the four examples. Real results arrive when phishlint is connected.', real: host, eyesNote: 'The address in your link', parts: [], why: [] }
+      : { url: '', kind: 'eyes', tone: '#fff', title: 'That isn’t a web link', say: 'Paste the whole address, such as example.com/page.', real: 'Nothing to check', eyesNote: 'No address found', parts: [], why: [] } });
+  }
+  renderVals() {
+    const s = this.state, id = s.id ?? (SAMPLES[this.props.start] ? this.props.start : 'paypal');
+    const d = s.other || SAMPLES[id];
+    return {
+      q: s.q ?? SAMPLES[id].url,
+      type: (e) => this.setState({ q: e.target.value }),
+      submit: (e) => { e.preventDefault(); this.check(s.q ?? SAMPLES[id].url); },
+      clear: () => { this.setState({ q: '' }); const el = document.getElementById('link'); if (el) el.focus(); },
+      copyLabel: s.copied || 'Copy a safe-to-share version',
+      copy: async () => {
+        const safe = d.url.replace(/^http/i, 'hxxp').replace(/\./g, '[.]');
+        try { await navigator.clipboard.writeText(safe); this.setState({ copied: 'Copied' }); } catch (e) { this.setState({ copied: 'Couldn’t copy' }); }
+      },
+      examples: Object.keys(SAMPLES).map((k) => { const on = !s.other && k === id; return { label: SAMPLES[k].label, on, bg: on ? '#08282b' : 'transparent', fg: on ? '#fff' : '#08282b', pick: () => this.pick(k) }; }),
+      r: { ...d, parts: d.parts.map(([t, css]) => ({ t, css })), hasWhy: d.why.length > 0, canCopy: !!d.url, fish: d.kind === 'fish', eyes: d.kind === 'eyes', calm: d.kind === 'calm' },
+      bars: [
+        { name: 'Phishing links flagged, phishunt list', val: '81%', w: '81%', c: '#ffd21f' },
+        { name: 'Phishing links flagged, OpenPhish list', val: '37%', w: '37%', c: '#ffd21f' },
+        { name: 'Popular sites flagged by mistake', val: '1.3%', w: '1.3%', c: '#ff6b4a' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
