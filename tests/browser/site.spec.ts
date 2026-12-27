@@ -5,7 +5,7 @@ import encodeQR from "qr";
 const LONG_HOST = `${"very-long-name-that-keeps-going.".repeat(7)}example.com`;
 const LONG_LINK = `https://${LONG_HOST}/${"a".repeat(3000)}`;
 
-const input = (page: Page) => page.getByLabel("Paste a link or message you’re not sure about");
+const input = (page: Page) => page.getByLabel("Paste a link or message");
 const result = (page: Page) => page.getByRole("region", { name: "Result" });
 const title = (page: Page) => result(page).getByRole("heading", { level: 2 });
 
@@ -25,9 +25,9 @@ test("shows each example with its own scene", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Fake PayPal" })).toHaveAttribute("aria-pressed", "true");
 
   for (const [name, heading, scene, address] of [
-    ["Lookalike letters", "Don’t open this", /anglerfish/, "rnicrosoft.com"],
+    ["Lookalike", "Don’t open this", /anglerfish/, "rnicrosoft.com"],
     ["Short link", "Be careful with this one", /Two eyes/, "bit.ly"],
-    ["Ordinary link", "No bait spotted", /Calm water/, "wikipedia.org"],
+    ["Normal", "No bait spotted", /Calm water/, "wikipedia.org"],
     ["Fake PayPal", "Don’t open this", /anglerfish/, "secure-login.xyz"],
   ] as const) {
     await page.getByRole("button", { name }).click();
@@ -95,7 +95,7 @@ test("checking a link sends no network request", async ({ page, context }) => {
   expect(sent).toContainEqual(expect.stringContaining("/icon.svg?probe"));
   sent.length = 0;
 
-  for (const name of ["Lookalike letters", "Short link", "Ordinary link", "Fake PayPal"]) {
+  for (const name of ["Lookalike", "Short link", "Normal", "Fake PayPal"]) {
     await page.getByRole("button", { name }).click();
     await expect(page.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
   }
@@ -201,9 +201,11 @@ test("works by keyboard and announces the result", async ({ page }) => {
   await page.goto("/");
   await input(page).focus();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Check link" })).toBeFocused();
-  // Past the QR button and the first two examples.
-  for (let i = 0; i < 4; i++) await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Check a QR code" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Check", exact: true })).toBeFocused();
+  // Past the first two examples.
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
   const short = page.getByRole("button", { name: "Short link" });
   await expect(short).toBeFocused();
   expect(await short.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
@@ -214,6 +216,34 @@ test("works by keyboard and announces the result", async ({ page }) => {
   await expect(input(page)).toBeFocused();
   await expect(input(page)).toHaveValue("");
 });
+
+test("nothing moves when a long link or message is pasted", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 660 });
+  await page.goto("/");
+  const places = async () => [
+    await input(page).boundingBox(),
+    await page.locator("form").boundingBox(),
+    await result(page).evaluate((el) => el.getBoundingClientRect().top),
+  ];
+  const before = await places();
+  for (const text of [LONG_LINK, "One https://bit.ly/3xYz9Qk\nTwo\nThree\nFour", ""]) {
+    await input(page).fill(text);
+    expect(await places()).toEqual(before);
+  }
+});
+
+for (const [name, width, height] of [["small phone", 360, 560], ["phone", 390, 660], ["laptop", 1280, 640]] as const) {
+  test(`shows the verdict under the input without scrolling on a ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    for (const link of [null, "https://bit.ly/3xYz9Qk", "https://paypa1.com/a/long/enough/path/to/wrap/on/a/phone"]) {
+      if (link) await check(page, link);
+      await expect(title(page)).toBeInViewport({ ratio: 1 });
+      await expect(input(page)).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => scrollY)).toBe(0);
+    }
+  });
+}
 
 test("stops moving when reduced motion is on", async ({ page }) => {
   const animations = () => page.evaluate(() => document.getAnimations().length);
@@ -236,7 +266,7 @@ for (const width of [360, 390, 768, 1280, 2560]) {
         if (document.documentElement.scrollWidth > innerWidth) found.push("page scrolls sideways");
         for (const el of document.querySelectorAll("h1,h2,h3,p,li,span,a,button,textarea,section div")) {
           // The row of examples scrolls on its own, by design.
-          if (el.closest("[aria-labelledby=examples]") || el.closest(".sr-only")) continue;
+          if (el.closest("[role=group][aria-label^=Examples]") || el.closest(".sr-only")) continue;
           const box = el.getBoundingClientRect();
           if (box.right > innerWidth + 0.5 || box.left < -0.5) found.push(el.outerHTML.slice(0, 90));
         }

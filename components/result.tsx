@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import type { ResultView, Scene } from "@/lib/result-view";
 import { CopyButton } from "./copy-button";
 import { LinkParts } from "./link-parts";
@@ -6,9 +6,16 @@ import { CalmScene } from "./scenes/calm-scene";
 import { EyesScene } from "./scenes/eyes-scene";
 import { FishScene } from "./scenes/fish-scene";
 
-type Props = { view: ResultView; onClear: () => void; children?: ReactNode };
+type Props = {
+  view: ResultView;
+  /** Changes with every result, so that its scene plays from the start. */
+  sceneKey: string;
+  onClear: () => void;
+  ref?: Ref<HTMLDivElement>;
+  children?: ReactNode;
+};
 
-export function Result({ view, onClear, children }: Props) {
+export function Result({ view, sceneKey, onClear, ref, children }: Props) {
   const { title, say, scene, parts, why, copyText } = view;
 
   return (
@@ -16,15 +23,26 @@ export function Result({ view, onClear, children }: Props) {
       aria-label="Result"
       className="bg-linear-to-b/srgb from-lagoon to-deep px-gutter pb-[clamp(36px,5vw,72px)] text-white"
     >
-      <div className="mx-auto flex max-w-page flex-wrap-reverse items-center gap-x-[clamp(24px,4vw,56px)] gap-y-2">
-        <div className="min-w-0 flex-[1_1_380px]">
+      {/* On phones the scene sits between the verdict and the details. */}
+      <div className="mx-auto grid max-w-page grid-cols-[minmax(0,1fr)] gap-x-[clamp(24px,4vw,56px)] pt-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:grid-rows-[auto_1fr] md:pt-6">
+        <div ref={ref} className="scroll-my-4">
           {children}
           <h2
-            className={`mb-3 font-display text-result text-balance ${scene.kind === "fish" ? "text-bait" : ""}`}
+            key={sceneKey}
+            className={`mb-2 origin-left animate-pop font-display text-result text-balance ${scene.kind === "fish" ? "text-bait" : ""}`}
           >
             {title}
           </h2>
-          <p className="mb-5 max-w-[34em] text-[19px] wrap-anywhere">{say}</p>
+          <p className="mb-4 max-w-[34em] text-[18px] leading-snug wrap-anywhere md:text-[19px]">
+            {say}
+          </p>
+        </div>
+        <div className="@container mb-4 md:col-start-2 md:row-span-2 md:row-start-1">
+          <div key={sceneKey} className="relative aspect-[640/470] w-full">
+            <SeaScene scene={scene} />
+          </div>
+        </div>
+        <div>
           <LinkParts parts={parts} />
           {why.length > 0 && (
             <>
@@ -42,16 +60,11 @@ export function Result({ view, onClear, children }: Props) {
             <button
               type="button"
               onClick={onClear}
-              className="min-h-[50px] rounded-[25px] bg-bait px-6 font-bold text-ink"
+              className="min-h-[50px] rounded-[25px] bg-bait px-6 font-bold text-ink transition-transform active:scale-95"
             >
               Check another
             </button>
             {copyText && <CopyButton key={copyText} text={copyText} />}
-          </div>
-        </div>
-        <div className="@container min-w-0 flex-[1_1_440px]">
-          <div className="relative aspect-[640/470] w-full">
-            <SeaScene scene={scene} />
           </div>
         </div>
       </div>

@@ -17,15 +17,36 @@
   --spacing-gutter: max(5vw, 18px);
   --container-page: 1180px;
 
-  --text-hero: clamp(37px, 5.4vw, 68px);
+  --text-hero: clamp(24px, 7.2vw, 56px);
   --text-hero--line-height: 1.02;
-  --text-result: clamp(33px, 4vw, 50px);
+  --text-result: clamp(31px, 4vw, 50px);
   --text-result--line-height: 1.05;
   --text-heading: clamp(32px, 4vw, 50px);
   --text-heading--line-height: 1.05;
 
+  /* Always moving. */
   --animate-drift: drift 3.4s ease-in-out infinite alternate;
-  --animate-arrive: arrive 0.5s ease-out;
+  --animate-roll: roll 22s linear infinite;
+  --animate-roll-back: roll 34s linear infinite reverse;
+  --animate-tail: tail 0.9s ease-in-out infinite alternate;
+  --animate-fin: fin 1.3s ease-in-out infinite alternate;
+  --animate-lure: lure 2.6s ease-in-out infinite alternate;
+  --animate-glow: glow 1.7s ease-in-out infinite alternate;
+  --animate-sway: sway 2.6s ease-in-out infinite alternate;
+  --animate-blink: blink 4.2s linear infinite;
+  --animate-look: look 5s ease-in-out infinite;
+  --animate-peek: peek 5s ease-in-out infinite;
+  --animate-brow: brow 5s ease-in-out infinite;
+  --animate-bubble: bubble 3.6s ease-out infinite backwards;
+  --animate-swim: swim 4.5s ease-in-out infinite alternate;
+  --animate-weed: weed 2.8s ease-in-out infinite alternate;
+
+  /* Once, when a result arrives. */
+  --animate-arrive: arrive 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  --animate-emerge: emerge 0.8s cubic-bezier(0.2, 0.8, 0.3, 1);
+  --animate-catch: catch 0.8s ease-out 0.35s 2;
+  --animate-pop: pop 0.5s ease-out;
+  --animate-stamp: stamp 0.45s ease-out 0.4s backwards;
 
   @keyframes drift {
     from {
@@ -35,9 +56,175 @@
       transform: translateY(7px);
     }
   }
+  @keyframes roll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes tail {
+    from {
+      transform: rotate(-7deg) scaleX(1.04);
+    }
+    to {
+      transform: rotate(8deg) scaleX(0.9);
+    }
+  }
+  @keyframes fin {
+    from {
+      transform: rotate(-4deg);
+    }
+    to {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes lure {
+    from {
+      transform: rotate(-3deg);
+    }
+    to {
+      transform: rotate(4deg);
+    }
+  }
+  @keyframes glow {
+    from {
+      transform: scale(0.9);
+    }
+    to {
+      transform: scale(1.1);
+    }
+  }
+  @keyframes sway {
+    from {
+      transform: translateY(4px) rotate(-1.5deg);
+    }
+    to {
+      transform: translateY(-4px) rotate(1.5deg);
+    }
+  }
+  @keyframes blink {
+    0%,
+    93%,
+    100% {
+      transform: none;
+    }
+    96.5% {
+      transform: scaleY(0.08);
+    }
+  }
+  @keyframes look {
+    0%,
+    40%,
+    100% {
+      transform: none;
+    }
+    50%,
+    85% {
+      transform: translate(11px, 3px);
+    }
+  }
+  @keyframes peek {
+    0%,
+    35%,
+    100% {
+      transform: translateX(-9px);
+    }
+    45%,
+    85% {
+      transform: translateX(12px);
+    }
+  }
+  @keyframes brow {
+    0%,
+    35%,
+    100% {
+      transform: none;
+    }
+    45%,
+    85% {
+      transform: translateY(-9px);
+    }
+  }
+  @keyframes bubble {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    20% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translate(8px, -110px);
+    }
+  }
+  @keyframes swim {
+    from {
+      transform: translate(16px, 3px) rotate(0.8deg);
+    }
+    to {
+      transform: translate(-22px, -5px) rotate(-0.8deg);
+    }
+  }
+  @keyframes weed {
+    from {
+      transform: rotate(-5deg);
+    }
+    to {
+      transform: rotate(6deg);
+    }
+  }
   @keyframes arrive {
     from {
-      transform: translateX(90px);
+      transform: translateX(70%) rotate(5deg);
+    }
+    55% {
+      transform: translateX(-5%) rotate(-4deg);
+    }
+    78% {
+      transform: translateX(1.5%) rotate(1.5deg);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes emerge {
+    from {
+      transform: translateY(28%) scale(0.92);
+    }
+    60% {
+      transform: translateY(-3%) scale(1.02);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes catch {
+    from {
+      opacity: 1;
+      transform: scale(0.3);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.5);
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.8) rotate(-2deg);
+    }
+    60% {
+      transform: scale(1.05) rotate(0.6deg);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes stamp {
+    from {
+      transform: scale(0);
+    }
+    65% {
+      transform: scale(1.1) rotate(-2deg);
     }
     to {
       transform: none;
