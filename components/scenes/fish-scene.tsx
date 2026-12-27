@@ -1,9 +1,9 @@
 import { SeaTag } from "./sea-tag";
 
-type Props = { address: string; bait?: string };
+type Props = { address: string; bait?: string; note?: string };
 
 /** The bait hangs on the lure and the real address is on the fish. */
-export function FishScene({ address, bait }: Props) {
+export function FishScene({ address, bait, note = "Where it really goes" }: Props) {
   return (
     <div className="absolute inset-0 animate-arrive">
       <div className="absolute inset-0 animate-drift">
@@ -42,7 +42,7 @@ export function FishScene({ address, bait }: Props) {
           />
         )}
         <SeaTag
-          note="Where it really goes"
+          note={note}
           address={address}
           className="top-1/2 right-[2%] left-[46%] bg-white px-[11px] pt-[7px] pb-[9px]"
           addressClassName="text-[clamp(14px,3.6cqw,22px)]"

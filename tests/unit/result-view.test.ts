@@ -59,10 +59,24 @@ describe("toResultView", () => {
 
   it("works for any link, with no bait name or fake letters", () => {
     expect(view(report("high_risk")).scene).toEqual({
-      kind: "fish", address: "evil.example", bait: undefined,
+      kind: "fish", address: "evil.example", bait: undefined, note: undefined,
     });
     expect(view(report("suspicious")).scene.kind).toBe("eyes");
     expect(view(report("no_signals")).scene.kind).toBe("calm");
+  });
+
+  it("doesn't claim that a redirect ends at its first site", async () => {
+    const [outcome] = await runCheck("https://google.com/url?q=https://paypa1.com");
+    const { say, scene } = toResultView(outcome);
+    expect(say).toBe("It opens google.com, which can send you on to another site.");
+    expect(scene).toMatchObject({ kind: "fish", note: "Where it goes first" });
+  });
+
+  it("explains a link that has no address", async () => {
+    const [outcome] = await runCheck("javascript:alert(1)");
+    const { say, scene } = toResultView(outcome);
+    expect(say).toContain("run code");
+    expect(scene.address).toBe("Not a website");
   });
 
   it("falls back to the host when nobody registered the address", () => {
@@ -74,9 +88,10 @@ describe("toResultView", () => {
       [...EXAMPLES.map((e) => e.link), "example.com", "nope"].map(runCheck),
     );
     const views = [
-      ...outcomes.map(toResultView),
+      ...outcomes.flat().map(toResultView),
       ...(["high_risk", "suspicious", "no_signals"] as const).map((v) => view(report(v))),
       toResultView({ kind: "failed", link: "example.com" }),
+      toResultView({ kind: "too_long", link: "example.com" }),
     ];
     for (const { title, say, why } of views) {
       // The one allowed use is the sentence that says we can't promise it.

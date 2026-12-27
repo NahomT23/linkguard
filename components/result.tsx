@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { ResultView, Scene } from "@/lib/result-view";
 import { CopyButton } from "./copy-button";
 import { LinkParts } from "./link-parts";
@@ -5,9 +6,9 @@ import { CalmScene } from "./scenes/calm-scene";
 import { EyesScene } from "./scenes/eyes-scene";
 import { FishScene } from "./scenes/fish-scene";
 
-type Props = { view: ResultView; onClear: () => void };
+type Props = { view: ResultView; onClear: () => void; children?: ReactNode };
 
-export function Result({ view, onClear }: Props) {
+export function Result({ view, onClear, children }: Props) {
   const { title, say, scene, parts, why, copyText } = view;
 
   return (
@@ -17,6 +18,7 @@ export function Result({ view, onClear }: Props) {
     >
       <div className="mx-auto flex max-w-page flex-wrap-reverse items-center gap-x-[clamp(24px,4vw,56px)] gap-y-2">
         <div className="min-w-0 flex-[1_1_380px]">
+          {children}
           <h2
             className={`mb-3 font-display text-result text-balance ${scene.kind === "fish" ? "text-bait" : ""}`}
           >
@@ -60,7 +62,7 @@ export function Result({ view, onClear }: Props) {
 function SeaScene({ scene }: { scene: Scene }) {
   switch (scene.kind) {
     case "fish":
-      return <FishScene address={scene.address} bait={scene.bait} />;
+      return <FishScene address={scene.address} bait={scene.bait} note={scene.note} />;
     case "eyes":
       return <EyesScene address={scene.address} note={scene.note} />;
     case "calm":

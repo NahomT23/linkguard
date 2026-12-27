@@ -17,7 +17,7 @@ export default async function Home() {
     >
       <Header />
       <main>
-        <Checker startLink={EXAMPLES[0].link} startOutcome={start} />
+        <Checker startLink={EXAMPLES[0].link} startOutcomes={start} />
         <AlreadyClicked />
         <Limits />
       </main>

@@ -1,44 +1,52 @@
 import type { RefObject } from "react";
 import { EXAMPLES, type Example } from "@/lib/examples";
+import { QrButton } from "./qr-button";
 
 type Props = {
-  inputRef: RefObject<HTMLInputElement | null>;
+  inputRef: RefObject<HTMLTextAreaElement | null>;
   startLink: string;
   active?: Example;
   onCheck: (link: string) => void;
 };
 
 export function LinkForm({ inputRef, startLink, active, onCheck }: Props) {
-  function pick(example: Example) {
-    if (inputRef.current) inputRef.current.value = example.link;
-    onCheck(example.link);
+  function fillAndCheck(text: string) {
+    if (inputRef.current) inputRef.current.value = text;
+    onCheck(text);
   }
 
   return (
     <>
       <form
-        className="flex max-w-[860px] flex-wrap gap-2.5"
+        className="flex max-w-[860px] flex-wrap items-start gap-2.5"
         onSubmit={(event) => {
           event.preventDefault();
           onCheck(inputRef.current?.value ?? "");
         }}
       >
         <label htmlFor="link" className="flex-[1_0_100%] font-semibold">
-          Paste a link you’re not sure about
+          Paste a link or message you’re not sure about
         </label>
         {/* No `name`: if the form is ever submitted before the page's script
             loads, the browser leaves the link out of the request. */}
-        <input
+        <textarea
           ref={inputRef}
           id="link"
-          type="text"
+          rows={1}
           inputMode="url"
+          enterKeyHint="go"
           autoComplete="off"
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
           defaultValue={startLink}
-          className="h-[62px] min-w-0 flex-[999_1_260px] rounded-[31px] border-3 border-ink bg-white px-5 font-mono text-[17px] text-ink"
+          onKeyDown={(event) => {
+            // Shift and Enter still starts a new line.
+            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }}
+          className="field-sizing-content max-h-[202px] min-h-[62px] min-w-0 flex-[999_1_260px] resize-none rounded-[31px] border-3 border-ink bg-white px-5 py-3.5 font-mono text-[17px] leading-7 wrap-anywhere text-ink"
         />
         <button
           type="submit"
@@ -47,7 +55,10 @@ export function LinkForm({ inputRef, startLink, active, onCheck }: Props) {
           Check link
         </button>
       </form>
-      <p className="mt-3">Checked on this device. We never open the link or see it.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2.5">
+        <p>Checked on this device. We never open the link or see it.</p>
+        <QrButton onRead={fillAndCheck} />
+      </div>
       <p id="examples" className="mt-4 mb-1.5 font-semibold">
         Or try one of these
       </p>
@@ -61,7 +72,7 @@ export function LinkForm({ inputRef, startLink, active, onCheck }: Props) {
             key={example.link}
             type="button"
             aria-pressed={example === active}
-            onClick={() => pick(example)}
+            onClick={() => fillAndCheck(example.link)}
             className="min-h-11 flex-none rounded-[22px] border-2 border-ink px-[17px] font-semibold aria-pressed:bg-ink aria-pressed:text-white"
           >
             {example.label}

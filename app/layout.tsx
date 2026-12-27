@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Atkinson_Hyperlegible_Mono,
   Atkinson_Hyperlegible_Next,
@@ -30,6 +30,8 @@ export const metadata: Metadata = {
   description:
     "Paste a link you’re not sure about and see where it really goes. The check happens on your device.",
 };
+
+export const viewport: Viewport = { themeColor: "#ffd21f" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

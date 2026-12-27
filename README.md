@@ -15,9 +15,14 @@ npm run dev
 | `npm run build` | Builds the site |
 | `npm run test:browser` | Runs the browser tests on that build, using the installed Google Chrome |
 
-## Connecting phishlint
+## How it works
 
-Until phishlint is on npm, `lib/checker.ts` returns sample reports for the four example links and
-"Not checked yet" for everything else. It is the only file that needs to change.
+- **Checks:** every rule lives in [phishlint](https://github.com/NahomT23/phishlint), which runs in the
+  browser. `lib/checker.ts` is the only file that calls it.
+- **Messages:** `lib/find-links.ts` finds the links in pasted text, and the riskiest is shown first.
+- **QR codes:** `lib/read-qr.ts` reads them from a picture, on the device.
+- **Offline and sharing:** `public/sw.js` saves the site for use with no connection. Once LinkGuard is
+  installed on Android, it also receives links from the share menu. It runs only in the built site, not in
+  `npm run dev`.
 
 The design and the plan are in `docs/`.

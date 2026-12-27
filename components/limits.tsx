@@ -34,7 +34,7 @@ export function Limits() {
             </div>
           ))}
           <p className="text-[15px] text-foam">
-            Tested with phishlint on 22 December 2026: 387, 150 and 15,034 links.
+            Tested with phishlint on 26 December 2026: 387, 150 and 15,034 links.
           </p>
         </div>
       </div>

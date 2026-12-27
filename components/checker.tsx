@@ -1,28 +1,45 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { findExample } from "@/lib/examples";
-import { runCheck, type Outcome } from "@/lib/outcome";
+import { prepareOffline, takeSharedText } from "@/lib/offline";
+import { runCheck, type Outcomes } from "@/lib/outcome";
 import { toResultView } from "@/lib/result-view";
 import { LinkForm } from "./link-form";
+import { LinkList } from "./link-list";
 import { Result } from "./result";
 import { Wave } from "./wave";
 
-type Props = { startLink: string; startOutcome: Outcome };
+type Props = { startLink: string; startOutcomes: Outcomes };
 
-export function Checker({ startLink, startOutcome }: Props) {
-  const input = useRef<HTMLInputElement>(null);
+export function Checker({ startLink, startOutcomes }: Props) {
+  const input = useRef<HTMLTextAreaElement>(null);
   const latest = useRef(0);
   // `run` counts checks, so repeating the same link is still announced.
-  const [{ outcome, run }, setResult] = useState({ outcome: startOutcome, run: 0 });
-  const view = toResultView(outcome);
+  const [{ outcomes, selected, run }, setResult] = useState({
+    outcomes: startOutcomes,
+    selected: 0,
+    run: 0,
+  });
+  const views = outcomes.map(toResultView);
+  const view = views[selected];
 
-  async function check(link: string) {
+  async function check(text: string) {
     const thisRun = ++latest.current;
-    const outcome = await runCheck(link);
+    const outcomes = await runCheck(text);
     // Ignore an answer that arrives after a newer check has started.
-    if (thisRun === latest.current) setResult({ outcome, run: thisRun });
+    if (thisRun === latest.current) setResult({ outcomes, selected: 0, run: thisRun });
   }
+
+  useEffect(() => {
+    const shared = takeSharedText();
+    if (shared && input.current) {
+      input.current.value = shared;
+      void check(shared);
+    }
+    // Checks still work without this while there is a connection.
+    prepareOffline().catch(() => {});
+  }, []);
 
   function clear() {
     if (!input.current) return;
@@ -30,7 +47,9 @@ export function Checker({ startLink, startOutcome }: Props) {
     input.current.focus();
   }
 
-  const active = outcome.kind === "report" ? findExample(outcome.link) : undefined;
+  const [only] = outcomes;
+  const active =
+    outcomes.length === 1 && only.kind === "report" ? findExample(only.link) : undefined;
 
   return (
     <>
@@ -43,9 +62,18 @@ export function Checker({ startLink, startOutcome }: Props) {
         </div>
       </div>
       <Wave />
-      <Result view={view} onClear={clear} />
+      <Result view={view} onClear={clear}>
+        {views.length > 1 && (
+          <LinkList
+            views={views}
+            selected={selected}
+            onSelect={(selected) => setResult({ outcomes, selected, run })}
+          />
+        )}
+      </Result>
       <p role="status" className="sr-only">
-        {run > 0 && `${view.title}. ${view.say}${run % 2 ? "" : "\u00a0"}`}
+        {run > 0 &&
+          `${views.length > 1 ? `Link ${selected + 1} of ${views.length}. ` : ""}${view.title}. ${view.say}${run % 2 ? "" : "\u00a0"}`}
       </p>
     </>
   );
