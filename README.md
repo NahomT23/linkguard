@@ -26,3 +26,18 @@ npm run dev
   `npm run dev`.
 
 The design and the plan are in `docs/`.
+
+## Branches
+
+| Branch | What it is for |
+|---|---|
+| `main` | The live version. Changes only through a pull request from `development` |
+| `development` | Finished work, ready for the next release |
+| `feature/...` and `fix/...` | One feature or bug each, started from `development` |
+
+1. Start with `git switch development && git pull`, then `git switch -c feature/quiz`.
+2. Push the branch and open a pull request into `development`.
+3. To release, open a pull request from `development` into `main`. Use a merge commit, not a squash, so
+   the two branches keep the same history.
+
+GitHub runs every check in `.github/workflows/ci.yml` on each pull request.
