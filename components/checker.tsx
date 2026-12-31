@@ -14,6 +14,7 @@ type Props = { startLink: string; startOutcomes: Outcomes };
 
 export function Checker({ startLink, startOutcomes }: Props) {
   const input = useRef<HTMLTextAreaElement>(null);
+  const result = useRef<HTMLDivElement>(null);
   const latest = useRef(0);
   // `run` counts checks, so repeating the same link is still announced.
   const [{ outcomes, selected, run }, setResult] = useState({
@@ -41,6 +42,13 @@ export function Checker({ startLink, startOutcomes }: Props) {
     prepareOffline().catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (run === 0) return;
+    // Does nothing when the verdict is already on the screen.
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    result.current?.scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" });
+  }, [run]);
+
   function clear() {
     if (!input.current) return;
     input.current.value = "";
@@ -53,16 +61,16 @@ export function Checker({ startLink, startOutcomes }: Props) {
 
   return (
     <>
-      <div className="bg-bait px-gutter">
-        <div className="mx-auto max-w-page pt-[clamp(14px,2.4vw,34px)] pb-[clamp(20px,3vw,40px)]">
-          <h1 className="mb-[clamp(18px,2.2vw,28px)] max-w-[15em] font-display text-hero text-balance">
+      <div className="bg-sky px-gutter text-sky-ink">
+        <div className="mx-auto max-w-page pt-1 pb-2 sm:pt-3 sm:pb-4">
+          <h1 className="mb-2 font-display text-hero text-sky-title sm:mb-3">
             See what’s behind the bait
           </h1>
           <LinkForm inputRef={input} startLink={startLink} active={active} onCheck={check} />
         </div>
       </div>
-      <Wave />
-      <Result view={view} onClear={clear}>
+      <Wave run={run} />
+      <Result ref={result} view={view} sceneKey={`${run}-${selected}`} onClear={clear}>
         {views.length > 1 && (
           <LinkList
             views={views}

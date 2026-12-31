@@ -31,7 +31,13 @@ export const metadata: Metadata = {
     "Paste a link you’re not sure about and see where it really goes. The check happens on your device.",
 };
 
-export const viewport: Viewport = { themeColor: "#ffd21f" };
+// The same colours as --color-sky in globals.css.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffd21f" },
+    { media: "(prefers-color-scheme: dark)", color: "#021a1d" },
+  ],
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

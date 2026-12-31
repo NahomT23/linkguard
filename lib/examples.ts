@@ -24,7 +24,7 @@ export const EXAMPLES: [Example, ...Example[]] = [
     say: "It wants you to see PayPal. You’d land on secure-login.xyz.",
   },
   {
-    label: "Lookalike letters",
+    label: "Lookalike",
     link: "https://rnicrosoft.com/login",
     bait: "microsoft.com",
     fakeLetters: "rn",
@@ -37,7 +37,7 @@ export const EXAMPLES: [Example, ...Example[]] = [
     note: "Hidden behind",
   },
   {
-    label: "Ordinary link",
+    label: "Normal",
     link: "https://en.wikipedia.org/wiki/Anglerfish",
   },
 ];

@@ -43,14 +43,20 @@ function findBare(word: string): string | undefined {
 
 /** Drops punctuation that belongs to the sentence, not to the link. */
 function trimEnd(link: string): string {
+  // Counted once and kept up to date, so a long run of brackets stays quick.
+  const count: Record<string, number> = {};
+  for (const char of link) count[char] = (count[char] ?? 0) + 1;
+
   let end = link.length;
   for (; end > 0; end--) {
     const last = link[end - 1];
     if (/[.,;:!?'’*…。，、！？）】」]/.test(last)) continue;
     const open = PAIRS[last];
-    const kept = link.slice(0, end);
     // Keep a bracket that was opened inside the link, as in "/Bait_(fishing)".
-    if (open && kept.split(last).length > kept.split(open).length) continue;
+    if (open && count[last] > (count[open] ?? 0)) {
+      count[last]--;
+      continue;
+    }
     break;
   }
   return link.slice(0, end);
