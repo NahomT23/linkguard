@@ -61,9 +61,9 @@ export function Checker({ startLink, startOutcomes }: Props) {
 
   return (
     <>
-      <div className="bg-bait px-gutter">
+      <div className="bg-sky px-gutter text-sky-ink">
         <div className="mx-auto max-w-page pt-1 pb-2 sm:pt-3 sm:pb-4">
-          <h1 className="mb-2 font-display text-hero sm:mb-3">
+          <h1 className="mb-2 font-display text-hero text-sky-title sm:mb-3">
             See what’s behind the bait
           </h1>
           <LinkForm inputRef={input} startLink={startLink} active={active} onCheck={check} />

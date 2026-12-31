@@ -13,7 +13,7 @@ npm run dev
 | `npm run lint` | Checks the code style |
 | `npm test` | Runs the unit tests |
 | `npm run build` | Builds the site |
-| `npm run test:browser` | Runs the browser tests on that build, using the installed Google Chrome |
+| `npm run test:browser` | Runs the browser tests on that build, using the installed Google Chrome. Set `SITE_URL` to test the live site instead |
 
 ## How it works
 
@@ -24,8 +24,10 @@ npm run dev
 - **Offline and sharing:** `public/sw.js` saves the site for use with no connection. Once LinkGuard is
   installed on Android, it also receives links from the share menu. It runs only in the built site, not in
   `npm run dev`.
+- **Dark mode:** follows the device. The colours that change are together in `app/globals.css`.
 
-The design and the plan are in `docs/`.
+The design and the plan are in `docs/`, and [docs/DEPLOY.md](docs/DEPLOY.md) explains how to put the site
+online.
 
 ## Branches
 

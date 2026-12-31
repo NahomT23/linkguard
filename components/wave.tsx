@@ -34,7 +34,7 @@ function WaveLayer({ className }: { className: string }) {
       preserveAspectRatio="none"
       className={`absolute top-0 left-0 w-[max(200%,1900px)] max-w-none ${className}`}
     >
-      <path className="fill-bait" d={WAVES} />
+      <path className="fill-sky" d={WAVES} />
     </svg>
   );
 }

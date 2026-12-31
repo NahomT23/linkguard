@@ -29,7 +29,7 @@ export function LinkForm({ inputRef, startLink, active, onCheck }: Props) {
       </label>
       {/* One bar that never changes height, whatever is pasted into it. */}
       <form
-        className="flex h-16 items-center gap-1 rounded-full border-3 border-ink bg-white p-1.5 has-[textarea:focus-visible]:shadow-[0_0_0_3px_#fff,0_0_0_7px_var(--color-ink)]"
+        className="flex h-16 items-center gap-1 rounded-full border-3 border-sky-title bg-field p-1.5 has-[textarea:focus-visible]:shadow-[0_0_0_3px_#fff,0_0_0_7px_var(--color-ink)]"
         onSubmit={(event) => {
           event.preventDefault();
           // On a phone, the keyboard would stay open and cover the result.
@@ -59,12 +59,12 @@ export function LinkForm({ inputRef, startLink, active, onCheck }: Props) {
             event.preventDefault();
             event.currentTarget.form?.requestSubmit();
           }}
-          className="h-7 min-w-0 flex-1 resize-none overflow-x-auto overflow-y-hidden pl-3.5 font-mono text-[16px] leading-7 whitespace-pre text-ink shadow-none! outline-none! [scrollbar-width:none] sm:pl-4.5 sm:text-[17px]"
+          className="h-7 min-w-0 flex-1 resize-none overflow-x-auto overflow-y-hidden pl-3.5 font-mono text-[16px] leading-7 whitespace-pre text-sky-ink shadow-none! outline-none! [scrollbar-width:none] sm:pl-4.5 sm:text-[17px]"
         />
         <QrButton onRead={fillAndCheck} onProblem={() => setQrFailed(true)} />
         <button
           type="submit"
-          className="h-full flex-none rounded-full bg-ink px-5 text-[17px] font-bold text-white transition-transform active:scale-95 sm:px-8"
+          className="h-full flex-none rounded-full bg-action px-5 text-[17px] font-bold text-action-ink transition-transform active:scale-95 sm:px-8"
         >
           Check
         </button>
@@ -84,7 +84,7 @@ export function LinkForm({ inputRef, startLink, active, onCheck }: Props) {
               type="button"
               aria-pressed={example === active}
               onClick={() => fillAndCheck(example.link)}
-              className="min-h-9 flex-none rounded-[18px] border-2 border-ink px-[7px] text-[15px] font-semibold transition-transform active:scale-95 aria-pressed:bg-ink aria-pressed:text-white sm:px-3.5"
+              className="min-h-9 flex-none rounded-[18px] border-2 border-sky-title px-[7px] text-[15px] font-semibold transition-transform active:scale-95 aria-pressed:bg-action aria-pressed:text-action-ink sm:px-3.5"
             >
               {example.label}
             </button>

@@ -282,12 +282,25 @@ for (const width of [360, 390, 768, 1280, 2560]) {
   });
 }
 
-test("has no accessibility problems that axe can find", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
+test("turns the bright areas dark in dark mode", async ({ page }) => {
+  const color = (selector: string) =>
+    page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  for (const link of [null, "https://rnicrosoft.com/login", "https://bit.ly/3xYz9Qk", "en.wikipedia.org/wiki/Anglerfish", "example.com"]) {
-    if (link) await check(page, link);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    expect(violations.map((v) => [v.id, v.nodes.map((n) => n.html)])).toEqual([]);
-  }
+  expect(await color("header")).toBe("rgb(255, 210, 31)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  expect(await color("header")).toBe("rgb(2, 26, 29)");
+  expect(await color("#clicked")).toBe("rgb(43, 18, 16)");
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`has no accessibility problems that axe can find in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme });
+    await page.goto("/");
+    for (const link of [null, "https://rnicrosoft.com/login", "https://bit.ly/3xYz9Qk", "en.wikipedia.org/wiki/Anglerfish", "example.com"]) {
+      if (link) await check(page, link);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => [v.id, v.nodes.map((n) => n.html)])).toEqual([]);
+    }
+  });
+}

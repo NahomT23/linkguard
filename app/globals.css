@@ -14,6 +14,17 @@
   --color-shoal: #9fdcd6;
   --color-weed: #2f8f86;
 
+  /* These change in dark mode, below. */
+  --color-sky: var(--color-bait);
+  --color-sky-ink: var(--color-ink);
+  --color-sky-title: var(--color-ink);
+  --color-field: #fff;
+  --color-action: var(--color-ink);
+  --color-action-ink: #fff;
+  --color-alarm: var(--color-coral);
+  --color-alarm-ink: var(--color-ink);
+  --color-alarm-title: var(--color-ink);
+
   --spacing-gutter: max(5vw, 18px);
   --container-page: 1180px;
 
@@ -239,7 +250,25 @@
   --font-display: var(--font-bagel), system-ui, sans-serif;
 }
 
+/* At night the sky goes dark. The sea and its creatures stay as they are. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-sky: #021a1d;
+    --color-sky-ink: #fff;
+    --color-sky-title: var(--color-bait);
+    --color-field: var(--color-deep);
+    --color-action: var(--color-bait);
+    --color-action-ink: var(--color-ink);
+    --color-alarm: #2b1210;
+    --color-alarm-ink: #fff;
+    --color-alarm-title: var(--color-coral);
+  }
+}
+
 @layer base {
+  :root {
+    color-scheme: light dark;
+  }
   body {
     background: var(--color-abyss);
   }
