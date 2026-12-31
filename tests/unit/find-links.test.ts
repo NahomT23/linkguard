@@ -25,6 +25,9 @@ describe("findLinks", () => {
   it("stays fast on hostile text", () => {
     const start = performance.now();
     for (const piece of ["a.", "a-", "a[.]", "1.", ")", "a:", "http"]) findLinks(`x ${piece.repeat(50_000)}`);
+    for (const closing of [")", "]", "}", ")."]) {
+      expect(findLinks(`http://a.example/${closing.repeat(50_000)}`)).toEqual(["http://a.example/"]);
+    }
     expect(performance.now() - start).toBeLessThan(2000);
   });
 });

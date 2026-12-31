@@ -6,11 +6,11 @@ type Props = { views: ResultView[]; selected: number; onSelect: (index: number) 
 /** Every link found in a message. Choosing one shows its result. */
 export function LinkList({ views, selected, onSelect }: Props) {
   return (
-    <div className="mb-7">
-      <p id="links" className="mb-2.5 font-semibold">
+    <div className="mb-4">
+      <p id="links" className="mb-2 font-semibold">
         {views.length} links in this message, riskiest first
       </p>
-      <ul aria-labelledby="links" className="flex flex-col gap-2">
+      <ul aria-labelledby="links" className="flex flex-col gap-1.5">
         {views.map((view, index) => (
           <li key={index}>
             <button
